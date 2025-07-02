@@ -1,16 +1,16 @@
 ---
 author: Dan Clayton
 pubDatetime: 2025-07-01T17:00:00
-title: Docker build caching in Gitlab CI (for multi-stage builds)
+title: Docker build caching in CI (for multi-stage builds)
 postSlug: gitlab-ci-docker-build-caching
 featured: false
 draft: false
-description: How and why to set up registry build caching in CI
+description: How and why to set up registry build caching in CI, with a GitLab example
 ---
 
 If you are building Docker images in CI, there is a good chance you will want to set up build caching - images can really take a long time to build. This can be particularly frustrating as while developing locally you have quick builds with layer caching, that you lose in an ephemeral CI job. We can speed up those builds by setting up layer caching, but it won't work without some config.
 
-> If you are building docker images with a self-hosted Gitlab Runner, you have probably enabled `--docker-privileged` to run docker-in-docker. You should spend some time understanding what that means as very different security-wise to normal docker execution of CI jobs. Using buildah or buildkit rootless means an unfamiliar build process if you build with docker locally, so this post uses docker-in-docker. As a starting point, in privileged mode the CI job container (run by gitlab-runner) will effectively execute as root on the gitlab-runner _host_. You would need to be extremely careful what runs in the CI job (e.g. what is in `.gitlab-ci.yml`). As part of the `docker build` inside the job, the build containers will still be isolated like a normal build, so there is less risk from malicious code inside the `Dockerfile`, although there are still risks.
+> If you are building docker images with a self-hosted runner, you have probably enabled `privileged` execution to run docker-in-docker. The example in this post is for GitLab. You should spend some time understanding what that means as it's very different security-wise to normal docker execution of CI jobs. Using buildah or buildkit rootless means an unfamiliar build process if you build with docker locally, so this post uses docker-in-docker. As a starting point, in privileged mode the CI job container (run by gitlab-runner) will effectively execute as root on the gitlab-runner _host_. You would need to be extremely careful what runs in the CI job (e.g. what is in `.gitlab-ci.yml`). As part of the `docker build` inside the job, the build containers will still be isolated like a normal build, so there is less risk from malicious code inside the `Dockerfile`, although there are still risks.
 
 The first thing that is helpful to get your head around is that your docker build cache is separate to your images. You can delete all your images whilst maintaining your cache, or clear your cache (`docker buildx prune -a`) whilst keeping your images. The build cache metadata lets docker link image layers to Dockerfile instructions, and to decide whether to rebuild a layer or not.
 
@@ -104,7 +104,9 @@ docker context create my-builder
 docker buildx create my-builder --driver docker-container --use
 ```
 
-And finally an example `.gitlab-ci.yml`, assuming you want to tag images built on `main` as `main`:
+## Example for GitLab CI
+
+Here is a complete `.gitlab-ci.yml`, assuming you want to build on commits to `main` and tag the image as `main`:
 
 ```yaml
 build:
@@ -129,7 +131,7 @@ build:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
 
-This was mostly taken from [Gitlab's docs](https://docs.gitlab.com/ci/docker/docker_layer_caching/#docker-registry-caching-example).
+This was mostly taken from [GitLab's docs](https://docs.gitlab.com/ci/docker/docker_layer_caching/#docker-registry-caching-example).
 
 > `$CI_COMMIT_REF_SLUG` is the branch name on branches and tag on tags, slugified.
 
