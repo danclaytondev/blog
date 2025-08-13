@@ -10,13 +10,13 @@ description: Embedding XKCDs with nomic-embed-vision-v1.5 (and retrieving them w
 
 Embedding models are a popular topic at the minute, and lots of people are trying out (or selling) RAG. One of the things that has interested me is multimodal embeddings, and I wanted to see how easy and effective it would be for me. I thought that being able to retrieve a relevant XKCD in any situation seemed like a perfect way to try it out.
 
-I’m not going to try and explain embeddings ([Simon Willison does a good job](https://simonwillison.net/2023/Oct/23/embeddings/)), but the idea behind many multimodal models is that text and images (or other formats like audio) are embedded into the same vector space. You’re then able to compare stored vectors of images or text to queries or either type. After a bit of reading the model around I tried out was the [Nomic embed (vision) v1.5](https://huggingface.co/nomic-ai/nomic-embed-vision-v1.5). It’s fully open source (including training code and data) which is great. The standard nomic-embed-v1.5 models generate vectors 768 floats long, and are relatively small and easy to run on your CPU (it's 130M parameters). They are very capable models, especially for their size.
+I’m not going to try and explain embeddings ([Simon Willison does a good job](https://simonwillison.net/2023/Oct/23/embeddings/)), but the idea behind many multimodal models is that text and images (or other formats like audio) are embedded into the same vector space. You’re then able to compare stored vectors of images or text to queries or either type. After a bit of reading around, the model I tried out was [Nomic embed (vision) v1.5](https://huggingface.co/nomic-ai/nomic-embed-vision-v1.5). It’s fully open source (including training code and data) which is great. The standard nomic-embed-v1.5 models generate vectors 768 floats long, and are relatively small and easy to run on your CPU (it's ~140M parameters). They are very capable models, especially for their size.
 
 The idea I wanted to test was to calculate an embedding for both the image of each XKCD, and some text of the transcription. Then I could provide an image or text as a query and find relevant XKCDs, which would be great as replies to messages from colleagues. After some googling it turns out I'm not the first person to build some kind of XKCD search engine, but multimodal embeddings might be cool.
 
 The guys at [explainxkcd.com](https://www.explainxkcd.com/) have already transcribed every comic by hand and written an explanation with the relevant context and culture, which is a much richer and higher quality dataset than just OCR of the comic. Thanks to all who contribute that. Image URLs and the explainxkcd content for the first 2600 comics is on a [HuggingFace dataset](https://huggingface.co/datasets/olivierdehaene/xkcd) which saved me scraping them all.
 
-I did this messing around in a Jupyter notebook, I won't reproduce everything in this post but the [notebook is here](https://github.com/danclaytondev/relevant-xkcd-post).
+I did this experimentation in a Jupyter notebook, I won't reproduce everything in this post but the [notebook is here](https://github.com/danclaytondev/relevant-xkcd-post).
 
 ## Setting up embedding calculations
 
@@ -45,7 +45,7 @@ To test calculating some embeddings, I took the image the nomic readme on HF use
 | ![two cats on a sofa](../images/cats.jpg) | ![two cats on a sofa](../images/desert.jpg "Image originally from Joe Parks at https://www.flickr.com/photos/34450190@N08/8226107488") |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 
-By themselves the embedding vectors aren’t really meaningful, but a score of similarities between two vectors is. Comparing the cat image to the cactus gives us a single similarity score with no reference of how similar that score means, so let’s compare the embedding of each image to the text **“an animal that’s nice to cuddle with”**.
+By themselves the embedding vectors aren’t really meaningful, but a score of similarities between two vectors is. Comparing the cat image to the cactus gives us a single similarity score; we don't yet have a feeling for how strong that similarity score is, so let’s compare the embedding of each image to the text **“an animal that’s nice to cuddle with”**.
 
 > The Nomic model requires you to prefix text before calculating embeddings. So in this case the string passed into the tokenizer is `search_query:an animal that’s nice to cuddle with`. For the documents you want to query against you use `search_document`.
 
