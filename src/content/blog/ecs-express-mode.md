@@ -82,3 +82,7 @@ Instead of sending our internal cluster traffic out via the internet and back, l
 Small problem. You can't use ECS Service Connect with ECS Express Mode. Despite the fact that Express Mode is advertised to autoscale to more ALBs if you add more than 25 services, you can't use the first-party solution for internal networking. Can you imagine running 25+ services and not having any talk to each other? This was the final nail in the coffin for me - I ripped out the Terraform for Express Mode, and very quickly I had internal traffic via Service Connect, and an ALB with whatever security group I liked, and deployments were much simpler.
 
 If you can't tell, I'm not a fan of Express Mode. Thanks for making it through this post - it was cathartic for me.
+
+### Appendix: Custom Task Definitions
+
+> While I was writing this post, AWS [announced support](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-ecs-express-mode-custom-task-def/) for custom task definitions in Express Mode, which is useful if you want to reuse a task definition from existing infra. This doesn't really give you much more control over Express services, the task definition is mostly passed through from the Express service anyway.
